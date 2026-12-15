@@ -1,8 +1,9 @@
-name: Scheduled Pull Request
+name: Scheduled Pull Requests
 
 on:
   schedule:
-    - cron: '0 17 * * 1-5'
+    - cron: '0,30 16-23 * * *'
+    - cron: '0,30 0-1 * * *'
   workflow_dispatch:
 
 permissions:
@@ -19,14 +20,15 @@ jobs:
 
       - name: Make changes
         run: |
-          echo "Last updated: $(date -u)" > update-log.txt
+          mkdir -p updates
+          echo "Updated: $(date -u)" > updates/update-${{ github.run_id }}.txt
 
       - name: Create Pull Request
         uses: peter-evans/create-pull-request@v7
         with:
-          branch: automation/scheduled-update
+          branch: automation/pr-${{ github.run_id }}
           base: main
           commit-message: "Scheduled update"
-          title: "Automated Pull Request"
-          body: "This PR was created automatically."
+          title: "Automated PR ${{ github.run_id }}"
+          body: "Automatically generated scheduled PR."
           delete-branch: true
